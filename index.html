@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Service Desk - ระบบแจ้งซ่อม IT</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Header / Navigation Bar -->
+    <header class="navbar">
+        <div class="logo">
+            <span class="icon">⚡</span>
+            <h2>IT Helpdesk System</h2>
+        </div>
+        <div class="user-profile" id="userProfileArea" style="display: none;">
+            <span id="navUserInfo" class="user-info"></span>
+            <button onclick="logout()" class="btn-secondary btn-sm">ออกจากระบบ</button>
+        </div>
+    </header>
+
+    <div class="container">
+        
+        <!-- ================= AUTH SECTION (Login / Register) ================= -->
+        <section id="authSection" class="auth-wrapper">
+            <div class="auth-card">
+                <div class="tab-header">
+                    <button id="loginTabBtn" class="tab-btn active" onclick="switchAuthTab('login')">เข้าสู่ระบบ</button>
+                    <button id="registerTabBtn" class="tab-btn" onclick="switchAuthTab('register')">ลงทะเบียน</button>
+                </div>
+
+                <!-- Form Login -->
+                <form id="loginForm" onsubmit="handleLogin(event)" class="auth-form">
+                    <h3>เข้าสู่ระบบแจ้งซ่อม IT</h3>
+                    <div class="form-group">
+                        <label>ชื่อผู้ใช้งาน (Username)</label>
+                        <input type="text" id="loginUsername" placeholder="กรอกชื่อผู้ใช้งาน" required>
+                    </div>
+                    <div class="form-group">
+                        <label>รหัสผ่าน (Password)</label>
+                        <input type="password" id="loginPassword" placeholder="กรอกรหัสผ่าน" required>
+                    </div>
+                    <button type="submit" class="btn-primary full-width">เข้าสู่ระบบ</button>
+
+                    <div class="demo-accounts">
+                        <p><strong>💡 บัญชีทดสอบ (Demo Accounts):</strong></p>
+                        <p>User: <code>user</code> / Pass: <code>1234</code></p>
+                        <p>Admin: <code>admin</code> / Pass: <code>1234</code></p>
+                    </div>
+                </form>
+
+                <!-- Form Register -->
+                <form id="registerForm" onsubmit="handleRegister(event)" class="auth-form hidden">
+                    <h3>สร้างบัญชีผู้ใช้ใหม่</h3>
+                    <div class="form-group">
+                        <label>ชื่อ-นามสกุล</label>
+                        <input type="text" id="regFullName" placeholder="นายสมชาย ใจดี" required>
+                    </div>
+                    <div class="form-group">
+                        <label>ชื่อผู้ใช้งาน (Username)</label>
+                        <input type="text" id="regUsername" placeholder="ระบุ username" required>
+                    </div>
+                    <div class="form-group">
+                        <label>รหัสผ่าน (Password)</label>
+                        <input type="password" id="regPassword" placeholder="กำหนดรหัสผ่าน" required>
+                    </div>
+                    <div class="form-group">
+                        <label>ประเภทบัญชีผู้ใช้</label>
+                        <select id="regRole">
+                            <option value="user">ผู้แจ้งซ่อม (User / พนักงาน)</option>
+                            <option value="admin">ช่าง IT (Admin / Support)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-primary full-width">สมัครสมาชิก</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ================= USER DASHBOARD (คนแจ้งซ่อม) ================= -->
+        <section id="userSection" class="dashboard-section hidden">
+            <div class="dashboard-grid">
+                <!-- Create Ticket Form -->
+                <div class="card">
+                    <h3>🛠️ ฟอร์มแจ้งซ่อมอุปกรณ์ / ระบบ IT</h3>
+                    <form id="ticketForm" onsubmit="handleCreateTicket(event)">
+                        <div class="form-group">
+                            <label>ชื่อผู้แจ้ง</label>
+                            <input type="text" id="ticketReporter" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label>เรื่องที่แจ้งซ่อม / ปัญหาที่พบ *</label>
+                            <input type="text" id="ticketTitle" placeholder="เช่น จอภาพเปิดไม่ติด, อินเทอร์เน็ตใช้งานไม่ได้" required>
+                        </div>
+                        <div class="form-group">
+                            <label>สถานที่ / รหัสอุปกรณ์ / หมายเลขเครื่อง *</label>
+                            <input type="text" id="ticketLocation" placeholder="เช่น ชั้น 3 ห้องบัญชี / PC-IT-004" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>ระดับความด่วน *</label>
+                                <select id="ticketUrgency" required>
+                                    <option value="ปกติ">ปกติ (ไม่กระทบงานหลัก)</option>
+                                    <option value="ด่วน">ด่วน (กระทบการทำงาน)</option>
+                                    <option value="ด่วนที่สุด">ด่วนที่สุด (ระบบหยุดชะงัก)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>รายละเอียดเพิ่มเติม</label>
+                            <textarea id="ticketDescription" rows="3" placeholder="อธิบายอาการเสียเพิ่มเติม..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>แนบรูปภาพ / หลักฐานอาการเสีย (บีบอัดอัตโนมัติ)</label>
+                            <input type="file" id="ticketImage" accept="image/*" onchange="previewImage(event)">
+                            <div id="imageErrorMessage" class="error-text hidden"></div>
+                            
+                            <div id="imagePreviewContainer" class="image-preview hidden">
+                                <img id="imagePreview" src="" alt="ตัวอย่างรูปภาพ">
+                                <button type="button" class="btn-danger btn-sm" onclick="clearImageInput()">🗑️ ลบรูปภาพ</button>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary full-width">ส่งรายการแจ้งซ่อม</button>
+                    </form>
+                </div>
+
+                <!-- User Ticket List -->
+                <div class="card">
+                    <h3>📋 ประวัติรายการแจ้งซ่อมของคุณ</h3>
+                    <div id="userTicketList" class="ticket-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= ADMIN / SUPPORT DASHBOARD (ช่าง IT) ================= -->
+        <section id="adminSection" class="dashboard-section hidden">
+            <div class="card">
+                <div class="card-header">
+                    <h3>⚙️ แผงจัดการรายการแจ้งซ่อม (สำหรับช่าง IT)</h3>
+                    <div class="filter-group">
+                        <span>กรองสถานะ:</span>
+                        <button class="filter-btn active" onclick="filterAdminTickets('ทั้งหมด', this)">ทั้งหมด</button>
+                        <button class="filter-btn" onclick="filterAdminTickets('รอดำเนินการ', this)">รอดำเนินการ</button>
+                        <button class="filter-btn" onclick="filterAdminTickets('เสร็จแล้ว', this)">เสร็จแล้ว</button>
+                    </div>
+                </div>
+                <div id="adminTicketList" class="ticket-grid"></div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- ================= MODAL บันทึกการแก้ปัญหา (ปิดงาน) ================= -->
+    <div id="resolveModal" class="modal hidden">
+        <div class="modal-content">
+            <h3>✅ บันทึกการแก้ไขปัญหาสิ้นสุดงาน</h3>
+            <p id="modalTicketTitle" class="modal-subtitle"></p>
+            <form onsubmit="confirmResolveTicket(event)">
+                <input type="hidden" id="modalTicketId">
+                <div class="form-group">
+                    <label>บันทึกวิธีแก้ไขปัญหา / หมายเหตุการซ่อม *</label>
+                    <textarea id="modalSolution" rows="4" placeholder="ระบุวิธีที่ใช้แก้ไขปัญหา เช่น เปลี่ยนสาย LAN ใหม่, ลงไดรเวอร์การ์ดจอใหม่..." required></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" onclick="closeResolveModal()" class="btn-secondary">ยกเลิก</button>
+                    <button type="submit" class="btn-success">ยืนยันปิดงาน</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
